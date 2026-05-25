@@ -561,7 +561,6 @@
     </div>
     <div class="nav-tabs">
       <button class="nav-tab active" onclick="showView('customer')">예약</button>
-      <button class="nav-tab" onclick="showView('admin')">관리자</button>
     </div>
   </nav>
 
@@ -676,8 +675,7 @@
       <div class="nav-sub">손진우 부장 예약 관리</div>
     </div>
     <div class="nav-tabs">
-      <button class="nav-tab" onclick="showView('customer')">예약 페이지</button>
-      <button class="nav-tab active" onclick="showView('admin')">관리자</button>
+      <button class="nav-tab" onclick="showView('customer')">← 예약 페이지</button>
     </div>
   </nav>
 
@@ -805,12 +803,20 @@
     <div id="atab-share" style="display:none">
       <br>
       <div class="share-box">
-        <div class="share-title">📎 고객 예약 링크</div>
-        <div class="share-url" id="share-url-display">이 페이지 URL을 고객에게 공유하세요</div>
+        <div class="share-title">👤 고객용 링크 (예약만 가능)</div>
+        <div class="share-url" id="share-url-display"></div>
         <div class="share-btn-row">
-          <button class="share-btn share-copy" onclick="copyUrl()">🔗 링크 복사</button>
+          <button class="share-btn share-copy" onclick="copyUrl('customer')">🔗 링크 복사</button>
           <button class="share-btn share-kakao" onclick="shareKakao()">💛 카카오 공유</button>
         </div>
+      </div>
+      <div class="share-box" style="margin-top:12px;background:#1a3a1a">
+        <div class="share-title">🔐 관리자용 링크 (부장님 전용)</div>
+        <div class="share-url" id="admin-url-display"></div>
+        <div class="share-btn-row">
+          <button class="share-btn share-copy" onclick="copyUrl('admin')">🔗 링크 복사</button>
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:8px">이 링크는 절대 고객에게 공유하지 마세요</div>
       </div>
 
       <div class="sec-title">영업 시간 설정</div>
@@ -879,17 +885,37 @@ const WEEKDAY_KO = ['일','월','화','수','목','금','토'];
 const MONTH_KO = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 
 // ─────── INIT ───────
+const ADMIN_PASSWORD = '1234';
+
 window.onload = () => {
   const now = new Date();
   calYear = now.getFullYear();
   calMonth = now.getMonth();
-  document.getElementById('share-url-display').textContent = window.location.href;
+
+  // URL에 ?admin=1234 있으면 관리자 화면으로
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === ADMIN_PASSWORD) {
+    showView('admin');
+  } else {
+    showView('customer');
+  }
+
+  const baseUrl = window.location.origin + window.location.pathname;
+  document.getElementById('share-url-display').textContent = baseUrl;
+  document.getElementById('admin-url-display').textContent = baseUrl + '?admin=' + ADMIN_PASSWORD;
   renderCal();
   refreshAdmin();
 };
 
 // ─────── VIEWS ───────
 function showView(v) {
+  if (v === 'admin') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') !== ADMIN_PASSWORD) {
+      showToast('관리자 링크로 접속해주세요');
+      return;
+    }
+  }
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   document.getElementById('view-' + v).classList.add('active');
   if (v === 'admin') refreshAdmin();
@@ -1246,11 +1272,14 @@ function saveSettings() {
 }
 
 // ─────── SHARE ───────
-function copyUrl() {
-  navigator.clipboard.writeText(window.location.href).then(() => showToast('링크가 복사되었습니다 📋'));
+function copyUrl(type) {
+  const baseUrl = window.location.origin + window.location.pathname;
+  const url = type === 'admin' ? baseUrl + '?admin=' + ADMIN_PASSWORD : baseUrl;
+  navigator.clipboard.writeText(url).then(() => showToast('링크가 복사되었습니다 📋'));
 }
 function shareKakao() {
-  const url = `https://story.kakao.com/share?url=${encodeURIComponent(window.location.href)}`;
+  const baseUrl = window.location.origin + window.location.pathname;
+  const url = `https://story.kakao.com/share?url=${encodeURIComponent(baseUrl)}`;
   window.open(url, '_blank');
 }
 
