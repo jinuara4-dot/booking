@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>손진우 부장 상담 예약</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-mid: #152d50;
+    --navy-light: #1e3d6e;
+    --gold: #C9A84C;
+    --gold-light: #e8c96a;
+    --cream: #F7F4EF;
+    --cream-dark: #ede8df;
+    --text-main: #1a1a2e;
+    --text-sub: #5a6070;
+    --white: #ffffff;
+    --red: #c0392b;
+    --green: #27ae60;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(11,31,58,0.10);
+    --shadow-lg: 0 8px 40px rgba(11,31,58,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; min-height: 100vh; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* ── NAV ── */
+  .top-nav {
+    background: var(--navy);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    color: var(--gold);
+    font-size: 18px;
+    letter-spacing: 0.5px;
+  }
+  .nav-sub { color: rgba(255,255,255,0.55); font-size: 11px; margin-top: 1px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    border: none;
+    background: transparent;
+    transition: all 0.2s;
+  }
+  .nav-tab.active, .nav-tab:hover {
+    background: rgba(201,168,76,0.18);
+    color: var(--gold-light);
+  }
+
+  /* ── HERO (고객용) ── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    padding: 40px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.07);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.05);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.35);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 0.8px;
+  }
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .hero-title { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 20px; }
+  .hero-divider {
+    width: 40px; height: 2px;
+    background: var(--gold);
+    margin: 0 auto 20px;
+    border-radius: 2px;
+  }
+  .hero-desc { color: rgba(255,255,255,0.75); font-size: 13.5px; line-height: 1.7; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; padding: 24px 16px 40px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 3px solid var(--gold);
+  }
+
+  /* ── TYPE CARDS ── */
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+  .type-card {
+    border: 2px solid var(--cream-dark);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--white);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .type-card:hover { border-color: var(--navy-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .type-card.selected {
+    border-color: var(--navy);
+    background: var(--navy);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .type-card.selected .type-icon,
+  .type-card.selected .type-name,
+  .type-card.selected .type-dur { color: var(--white); }
+  .type-card.selected .type-dur { color: var(--gold-light); }
+  .type-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+  .type-name { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; line-height: 1.3; }
+  .type-dur { font-size: 11px; color: var(--text-sub); font-weight: 500; }
+  .type-badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--gold); color: var(--navy);
+    font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── CALENDAR ── */
+  .cal-wrap { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 28px; }
+  .cal-header {
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+  }
+  .cal-month { color: var(--white); font-weight: 700; font-size: 15px; }
+  .cal-nav {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: var(--white);
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .cal-nav:hover { background: rgba(255,255,255,0.22); }
+  .cal-grid { padding: 14px; }
+  .cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .cal-dow span { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-sub); padding: 4px 0; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: all 0.18s;
+    font-weight: 500;
+    position: relative;
+  }
+  .cal-day:hover:not(.disabled):not(.empty) { background: var(--cream-dark); }
+  .cal-day.selected { background: var(--navy); color: var(--white); font-weight: 700; }
+  .cal-day.today { color: var(--navy); font-weight: 700; }
+  .cal-day.today::after {
+    content: '';
+    position: absolute; bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .cal-day.today.selected::after { background: var(--white); }
+  .cal-day.disabled { color: var(--cream-dark); cursor: default; }
+  .cal-day.weekend { color: #d0392b; }
+  .cal-day.weekend.disabled { color: #f0c0bb; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.has-booking::before {
+    content: '';
+    position: absolute; top: 4px; right: 4px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  /* ── TIME SLOTS ── */
+  .slots-wrap { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 28px; }
+  .slots-date { font-size: 13px; color: var(--text-sub); margin-bottom: 14px; font-weight: 500; }
+  .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot-btn {
+    padding: 10px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .slot-btn:hover { border-color: var(--navy); background: var(--cream); }
+  .slot-btn.selected { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .slot-btn.booked { background: var(--cream-dark); border-color: var(--cream-dark); color: #bbb; cursor: not-allowed; font-weight: 400; }
+  .slot-btn.booked::after { content: '예약됨'; display: block; font-size: 10px; color: #bbb; font-weight: 400; }
+  .no-slots { text-align: center; color: var(--text-sub); font-size: 13px; padding: 20px 0; }
+
+  /* ── FORM ── */
+  .form-wrap { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 28px; }
+  .form-row { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-main);
+    background: var(--cream);
+    transition: border 0.2s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--navy); background: var(--white); }
+  .form-memo { resize: vertical; min-height: 70px; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .btn-primary:disabled { background: var(--cream-dark); color: #bbb; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-ghost {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-sub);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ── CONFIRM ── */
+  .confirm-box {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+  .confirm-icon { font-size: 44px; margin-bottom: 12px; }
+  .confirm-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; }
+  .confirm-sub { color: rgba(255,255,255,0.65); font-size: 13px; line-height: 1.6; }
+  .confirm-detail {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--cream-dark);
+    font-size: 13.5px;
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-row-key { color: var(--text-sub); font-weight: 500; }
+  .confirm-row-val { font-weight: 700; color: var(--navy); }
+
+  /* ── ADMIN ── */
+  .admin-top {
+    background: var(--navy);
+    padding: 20px 20px 0;
+  }
+  .admin-greeting { color: rgba(255,255,255,0.6); font-size: 12px; margin-bottom: 2px; }
+  .admin-title { color: var(--white); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .admin-tabs { display: flex; gap: 0; }
+  .admin-tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .admin-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  .admin-content { padding: 20px 16px; flex: 1; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  /* ── STAT CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11px; color: var(--text-sub); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-val { font-size: 28px; font-weight: 700; color: var(--navy); font-family: 'DM Serif Display', serif; }
+  .stat-unit { font-size: 13px; color: var(--text-sub); font-weight: 400; }
+
+  /* ── BOOKING LIST ── */
+  .booking-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid transparent;
+  }
+  .booking-card:hover { transform: translateX(3px); box-shadow: var(--shadow-lg); }
+  .booking-card.type-general { border-left-color: #3498db; }
+  .booking-card.type-new { border-left-color: var(--gold); }
+  .booking-card.type-wrap { border-left-color: #9b59b6; }
+  .booking-card.done { opacity: 0.5; }
+  .booking-time-col { text-align: center; min-width: 52px; }
+  .booking-date-sm { font-size: 11px; color: var(--text-sub); margin-bottom: 2px; }
+  .booking-time-sm { font-size: 16px; font-weight: 700; color: var(--navy); }
+  .booking-info { flex: 1; }
+  .booking-name { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .booking-meta { font-size: 12px; color: var(--text-sub); }
+  .booking-type-tag {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .tag-general { background: #ebf5fb; color: #2980b9; }
+  .tag-new { background: #fef9ec; color: #b7860a; }
+  .tag-wrap { background: #f5eef8; color: #8e44ad; }
+  .booking-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .booking-action-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-done { background: #eafaf1; color: #27ae60; }
+  .btn-done:hover { background: #27ae60; color: white; }
+  .btn-cancel { background: #fdf2f0; color: var(--red); }
+  .btn-cancel:hover { background: var(--red); color: white; }
+  .memo-box { font-size: 12px; color: var(--text-sub); margin-top: 6px; font-style: italic; }
+
+  /* ── SHARE ── */
+  .share-box {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+  .share-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .share-url {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--gold-light);
+    word-break: break-all;
+    margin-bottom: 12px;
+    font-family: monospace;
+  }
+  .share-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .share-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .share-copy { background: var(--gold); color: var(--navy); }
+  .share-copy:hover { background: var(--gold-light); }
+  .share-kakao { background: #FEE500; color: #3C1E1E; }
+
+  /* ── EMPTY ── */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text-sub); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--navy);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 9999;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .modal-body { font-size: 13.5px; color: var(--text-sub); line-height: 1.6; margin-bottom: 20px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns button { flex: 1; padding: 11px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+  .modal-confirm { background: var(--red); color: white; border: none; }
+  .modal-cancel-btn { background: var(--cream); color: var(--text-main); border: 1.5px solid var(--cream-dark); }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+
+  .step-indicator {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; margin-bottom: 24px; padding-top: 8px;
+  }
+  .step { width: 8px; height: 8px; border-radius: 50%; background: var(--cream-dark); transition: all 0.3s; }
+  .step.active { width: 24px; border-radius: 4px; background: var(--navy); }
+  .step.done { background: var(--gold); }
+
+  .notice-box {
+    background: #fff8e6;
+    border: 1px solid #f0d070;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #7a5c00;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 360px) {
+    .type-grid { grid-template-columns: 1fr 1fr; }
+    .slots-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────── 고객 예약 화면 ───────── -->
+<div id="view-customer" class="view active">
+  <nav class="top-nav">
+    <div>
+      <div class="nav-logo">Yuanta</div>
+      <div class="nav-sub">유안타증권 해남지점</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showView('customer')">예약</button>
+      <button class="nav-tab" onclick="showView('admin')">관리자</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge">📋 상담 예약</div>
+    <div class="hero-name">손진우 부장</div>
+    <div class="hero-title">유안타증권 해남지점 · 자산관리팀</div>
+    <div class="hero-divider"></div>
+    <div class="hero-desc">아래에서 원하시는 상담 유형과 날짜를 선택하시면<br>편리하게 상담을 예약하실 수 있습니다.</div>
+  </div>
+
+  <div class="content">
+    <!-- Step indicator -->
+    <div class="step-indicator">
+      <div class="step active" id="step1"></div>
+      <div class="step" id="step2"></div>
+      <div class="step" id="step3"></div>
+      <div class="step" id="step4"></div>
+    </div>
+
+    <!-- Step 1: 상담 유형 -->
+    <div id="section-type">
+      <div class="sec-title">상담 유형 선택</div>
+      <div class="type-grid">
+        <div class="type-card" onclick="selectType('general')" id="type-general">
+          <span class="type-icon">💬</span>
+          <div class="type-name">일반 상담</div>
+          <div class="type-dur">30분</div>
+        </div>
+        <div class="type-card" onclick="selectType('wrap')" id="type-wrap">
+          <span class="type-icon">📊</span>
+          <div class="type-name">신규 개설<br>랩계약</div>
+          <div class="type-dur">60분</div>
+        </div>
+        <div class="type-card" onclick="selectType('new')" id="type-new">
+          <span class="type-badge">연속예약</span>
+          <span class="type-icon">✨</span>
+          <div class="type-name">신규개설<br>+상품가입</div>
+          <div class="type-dur">60분</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: 날짜 선택 -->
+    <div id="section-calendar" style="display:none">
+      <div class="sec-title">날짜 선택</div>
+      <div class="cal-wrap">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="prevMonth()">‹</button>
+          <div class="cal-month" id="cal-month-label"></div>
+          <button class="cal-nav" onclick="nextMonth()">›</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dow">
+            <span style="color:#d0392b">일</span><span>월</span><span>화</span>
+            <span>수</span><span>목</span><span>금</span>
+            <span style="color:#d0392b">토</span>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: 시간 선택 -->
+    <div id="section-slots" style="display:none">
+      <div class="sec-title">시간 선택</div>
+      <div class="slots-wrap">
+        <div class="slots-date" id="slots-date-label"></div>
+        <div class="slots-grid" id="slots-grid"></div>
+      </div>
+    </div>
+
+    <!-- Step 4: 정보 입력 -->
+    <div id="section-form" style="display:none">
+      <div class="sec-title">고객 정보 입력</div>
+      <div class="form-wrap">
+        <div class="form-row">
+          <label class="form-label">성함 *</label>
+          <input class="form-input" id="input-name" placeholder="홍길동" maxlength="20">
+        </div>
+        <div class="form-row">
+          <label class="form-label">연락처 *</label>
+          <input class="form-input" id="input-phone" placeholder="010-0000-0000" maxlength="14" oninput="formatPhone(this)">
+        </div>
+        <div class="form-row">
+          <label class="form-label">문의 내용 (선택)</label>
+          <textarea class="form-input form-memo" id="input-memo" placeholder="상담 관련 사항을 미리 적어주시면 더 빠른 안내가 가능합니다."></textarea>
+        </div>
+        <div class="notice-box">📌 예약 후 취소나 변경이 필요하시면 유안타증권 해남지점으로 연락 주세요.</div>
+        <button class="btn-primary" id="btn-submit" onclick="submitBooking()">예약 확정하기</button>
+      </div>
+    </div>
+
+    <!-- Step 5: 완료 -->
+    <div id="section-done" style="display:none">
+      <div class="confirm-box">
+        <div class="confirm-icon">🎉</div>
+        <div class="confirm-title">예약 완료!</div>
+        <div class="confirm-sub">상담 예약이 확정되었습니다.<br>예약 시간에 방문해 주시면 감사하겠습니다.</div>
+      </div>
+      <div class="confirm-detail" id="confirm-detail"></div>
+      <button class="btn-primary" onclick="resetCustomer()">새 예약하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 관리자 화면 ───────── -->
+<div id="view-admin" class="view">
+  <nav class="top-nav">
+    <div>
+      <div class="nav-logo">Yuanta Admin</div>
+      <div class="nav-sub">손진우 부장 예약 관리</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab" onclick="showView('customer')">예약 페이지</button>
+      <button class="nav-tab active" onclick="showView('admin')">관리자</button>
+    </div>
+  </nav>
+
+  <div class="admin-top">
+    <div class="admin-greeting">안녕하세요,</div>
+    <div class="admin-title">손진우 부장님 👋</div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="adminTab('dashboard')">대시보드</button>
+      <button class="admin-tab" onclick="adminTab('list')">예약 목록</button>
+      <button class="admin-tab" onclick="adminTab('direct')">✏️ 직접 예약</button>
+      <button class="admin-tab" onclick="adminTab('share')">공유 설정</button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- 대시보드 -->
+    <div id="atab-dashboard">
+      <br>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">오늘 예약</div>
+          <div class="stat-val" id="stat-today">0</div>
+          <div class="stat-unit">건</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">이번 주</div>
+          <div class="stat-val" id="stat-week">0</div>
+          <div class="stat-unit">건</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">전체 예약</div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-unit">건</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">완료 처리</div>
+          <div class="stat-val" id="stat-done">0</div>
+          <div class="stat-unit">건</div>
+        </div>
+      </div>
+
+      <div class="sec-title">오늘 예약</div>
+      <div id="today-list"></div>
+    </div>
+
+    <!-- 예약 목록 -->
+    <div id="atab-list" style="display:none">
+      <br>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterBookings('all', this)">전체</button>
+        <button class="filter-btn" onclick="filterBookings('general', this)">일반</button>
+        <button class="filter-btn" onclick="filterBookings('wrap', this)">신규/랩</button>
+        <button class="filter-btn" onclick="filterBookings('new', this)">신규+상품</button>
+        <button class="filter-btn" onclick="filterBookings('done', this)">완료</button>
+      </div>
+      <div id="all-list"></div>
+    </div>
+
+
+    <!-- 직접 예약 입력 -->
+    <div id="atab-direct" style="display:none">
+      <br>
+      <div class="notice-box" style="margin-bottom:20px">📞 전화로 받은 예약을 직접 입력하면 해당 시간이 고객 예약 화면에서 자동으로 막힙니다.</div>
+
+      <div class="sec-title">상담 유형</div>
+      <div class="type-grid" style="margin-bottom:20px">
+        <div class="type-card" onclick="dSelectType('general', this)" id="dtype-general">
+          <span class="type-icon">💬</span>
+          <div class="type-name">일반 상담</div>
+          <div class="type-dur">30분</div>
+        </div>
+        <div class="type-card" onclick="dSelectType('wrap', this)" id="dtype-wrap">
+          <span class="type-icon">📊</span>
+          <div class="type-name">신규개설<br>랩계약</div>
+          <div class="type-dur">60분</div>
+        </div>
+        <div class="type-card" onclick="dSelectType('new', this)" id="dtype-new">
+          <span class="type-icon">✨</span>
+          <div class="type-name">신규+<br>상품가입</div>
+          <div class="type-dur">60분</div>
+        </div>
+      </div>
+
+      <div class="sec-title">날짜 & 시간</div>
+      <div class="form-wrap">
+        <div class="form-row">
+          <label class="form-label">날짜 *</label>
+          <input type="date" class="form-input" id="d-date" min="">
+        </div>
+        <div class="form-row">
+          <label class="form-label">시작 시간 *</label>
+          <select class="form-input" id="d-slot">
+            <option value="">-- 시간 선택 --</option>
+            <option>09:00</option><option>09:30</option>
+            <option>10:00</option><option>10:30</option>
+            <option>11:00</option><option>11:30</option>
+            <option>13:00</option><option>13:30</option>
+            <option>14:00</option><option>14:30</option>
+            <option>15:00</option><option>15:30</option>
+            <option>16:00</option><option>16:30</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec-title">고객 정보</div>
+      <div class="form-wrap">
+        <div class="form-row">
+          <label class="form-label">성함 *</label>
+          <input class="form-input" id="d-name" placeholder="홍길동" maxlength="20">
+        </div>
+        <div class="form-row">
+          <label class="form-label">연락처</label>
+          <input class="form-input" id="d-phone" placeholder="010-0000-0000" maxlength="14" oninput="formatPhone(this)">
+        </div>
+        <div class="form-row">
+          <label class="form-label">메모</label>
+          <textarea class="form-input form-memo" id="d-memo" placeholder="통화 내용, 관심 상품 등 메모"></textarea>
+        </div>
+        <button class="btn-primary" onclick="submitDirect()">예약 등록하기</button>
+      </div>
+    </div>
+
+    <!-- 공유 설정 -->
+    <div id="atab-share" style="display:none">
+      <br>
+      <div class="share-box">
+        <div class="share-title">📎 고객 예약 링크</div>
+        <div class="share-url" id="share-url-display">이 페이지 URL을 고객에게 공유하세요</div>
+        <div class="share-btn-row">
+          <button class="share-btn share-copy" onclick="copyUrl()">🔗 링크 복사</button>
+          <button class="share-btn share-kakao" onclick="shareKakao()">💛 카카오 공유</button>
+        </div>
+      </div>
+
+      <div class="sec-title">영업 시간 설정</div>
+      <div class="form-wrap">
+        <div class="form-row">
+          <label class="form-label">시작 시간</label>
+          <select class="form-input" id="setting-start" onchange="saveSettings()">
+            <option value="9">09:00</option><option value="10">10:00</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">종료 시간</label>
+          <select class="form-input" id="setting-end" onchange="saveSettings()">
+            <option value="17" selected>17:00</option><option value="18">18:00</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">점심 시간 제외</label>
+          <select class="form-input" id="setting-lunch" onchange="saveSettings()">
+            <option value="yes" selected>12:00~13:00 제외</option>
+            <option value="no">제외 안 함</option>
+          </select>
+        </div>
+        <div class="notice-box">설정 변경 시 즉시 고객 예약 화면에 반영됩니다.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="cancel-modal">
+  <div class="modal-box">
+    <div class="modal-title">예약 취소</div>
+    <div class="modal-body" id="modal-body-text">이 예약을 취소하시겠습니까?<br>취소 후 복구가 불가합니다.</div>
+    <div class="modal-btns">
+      <button class="modal-cancel-btn" onclick="closeModal()">닫기</button>
+      <button class="modal-confirm" onclick="confirmCancel()">취소 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────── STATE ───────
+let bookings = JSON.parse(localStorage.getItem('yuanta_bookings') || '[]');
+let settings = JSON.parse(localStorage.getItem('yuanta_settings') || '{"start":9,"end":17,"lunch":"yes"}');
+
+let selectedType = null;
+let selectedDate = null;
+let selectedSlot = null;
+let calYear, calMonth;
+let cancelTargetId = null;
+let currentAdminTab = 'dashboard';
+let currentFilter = 'all';
+
+const TYPE_INFO = {
+  general: { label: '일반 상담', dur: 30, tag: 'tag-general', cls: 'type-general' },
+  wrap: { label: '신규개설 / 랩계약', dur: 60, tag: 'tag-wrap', cls: 'type-wrap' },
+  new: { label: '신규개설 + 상품가입', dur: 60, tag: 'tag-new', cls: 'type-new' }
+};
+
+const WEEKDAY_KO = ['일','월','화','수','목','금','토'];
+const MONTH_KO = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+// ─────── INIT ───────
+window.onload = () => {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  document.getElementById('share-url-display').textContent = window.location.href;
+  renderCal();
+  refreshAdmin();
+};
+
+// ─────── VIEWS ───────
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  if (v === 'admin') refreshAdmin();
+}
+
+// ─────── ADMIN TABS ───────
+function adminTab(tab) {
+  currentAdminTab = tab;
+  ['dashboard','list','direct','share'].forEach(t => {
+    document.getElementById('atab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.admin-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['dashboard','list','direct','share'][i] === tab);
+  });
+  if (tab === 'list') renderAllList();
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'direct') initDirect();
+}
+
+// ─────── TYPE SELECT ───────
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('type-' + type).classList.add('selected');
+  document.getElementById('section-calendar').style.display = 'block';
+  updateSteps(2);
+  setTimeout(() => document.getElementById('section-calendar').scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+}
+
+// ─────── CALENDAR ───────
+function renderCal() {
+  const label = `${calYear}년 ${MONTH_KO[calMonth]}`;
+  document.getElementById('cal-month-label').textContent = label;
+
+  const grid = document.getElementById('cal-days');
+  grid.innerHTML = '';
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // 이번 달에 예약 있는 날 수집
+  const bookedDates = new Set(
+    bookings
+      .filter(b => !b.cancelled)
+      .map(b => b.date)
+  );
+
+  for (let i = 0; i < first; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(calYear, calMonth, d);
+    const dateStr = formatDate(dt);
+    const isToday = dt.getTime() === today.getTime();
+    const isPast = dt < today;
+    const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+    const hasBooking = bookedDates.has(dateStr);
+
+    const el = document.createElement('div');
+    let cls = 'cal-day';
+    if (isPast) cls += ' disabled';
+    if (isWeekend) cls += ' weekend';
+    if (isToday) cls += ' today';
+    if (hasBooking) cls += ' has-booking';
+    if (dateStr === (selectedDate ? formatDate(selectedDate) : '')) cls += ' selected';
+    el.className = cls;
+    el.textContent = d;
+
+    if (!isPast && !isWeekend) {
+      el.onclick = () => selectDate(dt);
+    }
+    grid.appendChild(el);
+  }
+}
+
+function prevMonth() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCal();
+}
+function nextMonth() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCal();
+}
+
+function selectDate(dt) {
+  selectedDate = dt;
+  selectedSlot = null;
+  renderCal();
+  renderSlots();
+  document.getElementById('section-slots').style.display = 'block';
+  document.getElementById('section-form').style.display = 'none';
+  document.getElementById('section-done').style.display = 'none';
+  updateSteps(3);
+  setTimeout(() => document.getElementById('section-slots').scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+}
+
+// ─────── SLOTS ───────
+function renderSlots() {
+  const dateStr = formatDate(selectedDate);
+  const dow = WEEKDAY_KO[selectedDate.getDay()];
+  document.getElementById('slots-date-label').textContent =
+    `${calYear}년 ${calMonth+1}월 ${selectedDate.getDate()}일 (${dow}) 예약 가능 시간`;
+
+  const dur = TYPE_INFO[selectedType].dur;
+  const start = settings.start;
+  const end = settings.end;
+  const lunchOff = settings.lunch === 'yes';
+
+  // 이미 예약된 슬롯
+  const bookedSlots = bookings
+    .filter(b => b.date === dateStr && !b.cancelled)
+    .map(b => b.slot);
+
+  const grid = document.getElementById('slots-grid');
+  grid.innerHTML = '';
+
+  // 30분 단위로 슬롯 생성
+  const slots = [];
+  for (let h = start; h < end; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      if (lunchOff && h === 12) continue;
+      const slotStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      // dur이 60이면 연속 2슬롯 필요
+      let blocked = false;
+      if (dur === 30) {
+        blocked = bookedSlots.includes(slotStr);
+      } else {
+        // 연속 2슬롯 체크
+        const next = m === 30 ? `${String(h+1).padStart(2,'0')}:00` : `${String(h).padStart(2,'0')}:30`;
+        const nextH = m === 30 ? h + 1 : h;
+        const nextM = m === 30 ? 0 : 30;
+        // 다음 슬롯이 범위 내인지
+        if (nextH >= end) { slots.push({slotStr, blocked: true}); continue; }
+        if (lunchOff && nextH === 12) { slots.push({slotStr, blocked: true}); continue; }
+        blocked = bookedSlots.includes(slotStr) || bookedSlots.includes(next);
+      }
+      slots.push({slotStr, blocked});
+    }
+  }
+
+  if (slots.length === 0) {
+    grid.innerHTML = '<div class="no-slots" style="grid-column:1/-1">예약 가능한 시간이 없습니다</div>';
+    return;
+  }
+
+  slots.forEach(({slotStr, blocked}) => {
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn' + (blocked ? ' booked' : '');
+    if (!blocked) btn.textContent = slotStr;
+    else btn.textContent = slotStr;
+    if (!blocked) {
+      btn.onclick = () => selectSlot(slotStr, btn);
+    }
+    if (selectedSlot === slotStr && !blocked) btn.classList.add('selected');
+    grid.appendChild(btn);
+  });
+}
+
+function selectSlot(slot, btn) {
+  selectedSlot = slot;
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('section-form').style.display = 'block';
+  updateSteps(4);
+  setTimeout(() => document.getElementById('section-form').scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+}
+
+// ─────── SUBMIT ───────
+function submitBooking() {
+  const name = document.getElementById('input-name').value.trim();
+  const phone = document.getElementById('input-phone').value.trim();
+  const memo = document.getElementById('input-memo').value.trim();
+
+  if (!name) { showToast('성함을 입력해주세요'); return; }
+  if (!phone) { showToast('연락처를 입력해주세요'); return; }
+
+  const id = Date.now().toString();
+  const booking = {
+    id,
+    type: selectedType,
+    date: formatDate(selectedDate),
+    slot: selectedSlot,
+    dur: TYPE_INFO[selectedType].dur,
+    name,
+    phone,
+    memo,
+    createdAt: new Date().toISOString(),
+    done: false,
+    cancelled: false
+  };
+
+  bookings.push(booking);
+  saveBookings();
+
+  // 완료 화면
+  document.getElementById('section-type').style.display = 'none';
+  document.getElementById('section-calendar').style.display = 'none';
+  document.getElementById('section-slots').style.display = 'none';
+  document.getElementById('section-form').style.display = 'none';
+  document.getElementById('section-done').style.display = 'block';
+  document.querySelector('.step-indicator').style.display = 'none';
+
+  const dow = WEEKDAY_KO[selectedDate.getDay()];
+  const endSlot = calcEndSlot(selectedSlot, TYPE_INFO[selectedType].dur);
+  document.getElementById('confirm-detail').innerHTML = `
+    <div class="confirm-row"><span class="confirm-row-key">상담 유형</span><span class="confirm-row-val">${TYPE_INFO[selectedType].label}</span></div>
+    <div class="confirm-row"><span class="confirm-row-key">날짜</span><span class="confirm-row-val">${booking.date} (${dow})</span></div>
+    <div class="confirm-row"><span class="confirm-row-key">시간</span><span class="confirm-row-val">${selectedSlot} ~ ${endSlot}</span></div>
+    <div class="confirm-row"><span class="confirm-row-key">성함</span><span class="confirm-row-val">${name}</span></div>
+    <div class="confirm-row"><span class="confirm-row-key">연락처</span><span class="confirm-row-val">${phone}</span></div>
+    ${memo ? `<div class="confirm-row"><span class="confirm-row-key">문의 내용</span><span class="confirm-row-val" style="font-weight:400;font-size:12px">${memo}</span></div>` : ''}
+  `;
+}
+
+function resetCustomer() {
+  selectedType = null; selectedDate = null; selectedSlot = null;
+  document.getElementById('section-type').style.display = 'block';
+  document.getElementById('section-calendar').style.display = 'none';
+  document.getElementById('section-slots').style.display = 'none';
+  document.getElementById('section-form').style.display = 'none';
+  document.getElementById('section-done').style.display = 'none';
+  document.querySelector('.step-indicator').style.display = 'flex';
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-phone').value = '';
+  document.getElementById('input-memo').value = '';
+  updateSteps(1);
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  renderCal();
+}
+
+// ─────── ADMIN ───────
+function refreshAdmin() {
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const today = formatDate(new Date());
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay() + 1); // 월요일
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 4); // 금요일
+
+  const todayB = bookings.filter(b => b.date === today && !b.cancelled);
+  const weekB = bookings.filter(b => {
+    const d = new Date(b.date);
+    return d >= weekStart && d <= weekEnd && !b.cancelled;
+  });
+  const allB = bookings.filter(b => !b.cancelled);
+  const doneB = bookings.filter(b => b.done && !b.cancelled);
+
+  document.getElementById('stat-today').textContent = todayB.length;
+  document.getElementById('stat-week').textContent = weekB.length;
+  document.getElementById('stat-total').textContent = allB.length;
+  document.getElementById('stat-done').textContent = doneB.length;
+
+  const el = document.getElementById('today-list');
+  if (todayB.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">오늘 예약이 없습니다</div></div>';
+  } else {
+    el.innerHTML = todayB.sort((a,b) => a.slot.localeCompare(b.slot)).map(b => bookingCard(b)).join('');
+  }
+}
+
+function renderAllList() {
+  const el = document.getElementById('all-list');
+  let filtered = [...bookings];
+  if (currentFilter === 'done') filtered = filtered.filter(b => b.done);
+  else if (currentFilter !== 'all') filtered = filtered.filter(b => b.type === currentFilter && !b.cancelled);
+  else filtered = filtered.filter(b => !b.cancelled);
+
+  filtered.sort((a,b) => {
+    const da = new Date(a.date + 'T' + a.slot);
+    const db = new Date(b.date + 'T' + b.slot);
+    return db - da;
+  });
+
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">예약 내역이 없습니다</div></div>';
+  } else {
+    el.innerHTML = filtered.map(b => bookingCard(b)).join('');
+  }
+}
+
+function bookingCard(b) {
+  const info = TYPE_INFO[b.type];
+  const dow = WEEKDAY_KO[new Date(b.date).getDay()];
+  const endSlot = calcEndSlot(b.slot, b.dur);
+  const doneClass = b.done ? ' done' : '';
+  return `
+    <div class="booking-card ${info.cls}${doneClass}">
+      <div class="booking-time-col">
+        <div class="booking-date-sm">${b.date.slice(5)} (${dow})</div>
+        <div class="booking-time-sm">${b.slot}</div>
+        <div class="booking-date-sm" style="margin-top:2px">~${endSlot}</div>
+      </div>
+      <div class="booking-info">
+        <div class="booking-name">${b.name} <span class="booking-type-tag ${info.tag}">${info.label}</span>${b.isManual ? '<span style="font-size:10px;background:#e8f5e9;color:#2e7d32;padding:2px 7px;border-radius:10px;margin-left:4px;font-weight:700">전화</span>' : ''}</div>
+        <div class="booking-meta">${b.phone} · ${b.dur}분</div>
+        ${b.memo ? `<div class="memo-box">"${b.memo}"</div>` : ''}
+        <div class="booking-actions">
+          ${!b.done ? `<button class="booking-action-btn btn-done" onclick="markDone('${b.id}')">✓ 완료</button>` : '<span style="font-size:12px;color:#27ae60;font-weight:700">✓ 완료됨</span>'}
+          <button class="booking-action-btn btn-cancel" onclick="openCancel('${b.id}')">취소</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function filterBookings(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAllList();
+}
+
+function markDone(id) {
+  const b = bookings.find(b => b.id === id);
+  if (b) { b.done = true; saveBookings(); refreshAdmin(); renderAllList(); showToast('완료 처리되었습니다'); }
+}
+
+function openCancel(id) {
+  cancelTargetId = id;
+  const b = bookings.find(b => b.id === id);
+  if (b) document.getElementById('modal-body-text').textContent =
+    `${b.name} 고객의 ${b.date} ${b.slot} 예약을 취소하시겠습니까?`;
+  document.getElementById('cancel-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('cancel-modal').classList.remove('open'); }
+function confirmCancel() {
+  const b = bookings.find(b => b.id === cancelTargetId);
+  if (b) { b.cancelled = true; saveBookings(); refreshAdmin(); renderAllList(); }
+  closeModal();
+  showToast('예약이 취소되었습니다');
+}
+
+// ─────── SETTINGS ───────
+function saveSettings() {
+  settings.start = parseInt(document.getElementById('setting-start').value);
+  settings.end = parseInt(document.getElementById('setting-end').value);
+  settings.lunch = document.getElementById('setting-lunch').value;
+  localStorage.setItem('yuanta_settings', JSON.stringify(settings));
+  showToast('설정이 저장되었습니다');
+}
+
+// ─────── SHARE ───────
+function copyUrl() {
+  navigator.clipboard.writeText(window.location.href).then(() => showToast('링크가 복사되었습니다 📋'));
+}
+function shareKakao() {
+  const url = `https://story.kakao.com/share?url=${encodeURIComponent(window.location.href)}`;
+  window.open(url, '_blank');
+}
+
+// ─────── UTILS ───────
+function formatDate(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function calcEndSlot(slot, dur) {
+  const [h, m] = slot.split(':').map(Number);
+  const total = h * 60 + m + dur;
+  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
+function formatPhone(el) {
+  let v = el.value.replace(/\D/g, '');
+  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length <= 3) el.value = v;
+  else if (v.length <= 7) el.value = v.slice(0,3) + '-' + v.slice(3);
+  else el.value = v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7);
+}
+
+// ─────── 직접 예약 ───────
+let dType = null;
+
+function initDirect() {
+  // 날짜 최솟값 = 오늘
+  const today = formatDate(new Date());
+  document.getElementById('d-date').min = today;
+  if (!document.getElementById('d-date').value) document.getElementById('d-date').value = today;
+}
+
+function dSelectType(type, el) {
+  dType = type;
+  document.querySelectorAll('[id^="dtype-"]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function submitDirect() {
+  const date = document.getElementById('d-date').value;
+  const slot = document.getElementById('d-slot').value;
+  const name = document.getElementById('d-name').value.trim();
+  const phone = document.getElementById('d-phone').value.trim();
+  const memo = document.getElementById('d-memo').value.trim();
+
+  if (!dType) { showToast('상담 유형을 선택해주세요'); return; }
+  if (!date) { showToast('날짜를 선택해주세요'); return; }
+  if (!slot) { showToast('시간을 선택해주세요'); return; }
+  if (!name) { showToast('고객 성함을 입력해주세요'); return; }
+
+  // 중복 체크
+  const dur = TYPE_INFO[dType].dur;
+  const bookedSlots = bookings.filter(b => b.date === date && !b.cancelled).map(b => b.slot);
+  const [h, m] = slot.split(':').map(Number);
+  const nextSlot = dur === 60 ? (m === 30 ? `${String(h+1).padStart(2,'0')}:00` : `${String(h).padStart(2,'0')}:30`) : null;
+
+  if (bookedSlots.includes(slot) || (nextSlot && bookedSlots.includes(nextSlot))) {
+    showToast('⚠️ 해당 시간에 이미 예약이 있습니다'); return;
+  }
+
+  const booking = {
+    id: Date.now().toString(),
+    type: dType,
+    date,
+    slot,
+    dur,
+    name,
+    phone: phone || '직접입력',
+    memo: memo ? '[전화예약] ' + memo : '[전화예약]',
+    createdAt: new Date().toISOString(),
+    done: false,
+    cancelled: false,
+    isManual: true
+  };
+
+  bookings.push(booking);
+  saveBookings();
+
+  // 초기화
+  dType = null;
+  document.querySelectorAll('[id^="dtype-"]').forEach(c => c.classList.remove('selected'));
+  document.getElementById('d-date').value = formatDate(new Date());
+  document.getElementById('d-slot').value = '';
+  document.getElementById('d-name').value = '';
+  document.getElementById('d-phone').value = '';
+  document.getElementById('d-memo').value = '';
+
+  showToast('✅ ' + name + ' 고객 예약이 등록되었습니다');
+  refreshAdmin();
+}
+
+function saveBookings() { localStorage.setItem('yuanta_bookings', JSON.stringify(bookings)); }
+function updateSteps(active) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step' + i);
+    el.className = 'step' + (i === active ? ' active' : i < active ? ' done' : '');
+  }
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
